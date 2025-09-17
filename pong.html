@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pong Game - Tunisian Games</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .game-area { display: flex; flex-direction: column; align-items: center; margin: 20px; }
+        #pongCanvas { border: 2px solid white; background: #000; border-radius: 10px; }
+        .score { color: white; font-size: 24px; margin: 10px; }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>🏓 Pong Game</h1>
+        <p><a href="index.html" style="color: white;">← Back to Home</a></p>
+    </header>
+
+    <div class="game-area">
+        <div class="score">Player: <span id="playerScore">0</span> - AI: <span id="aiScore">0</span></div>
+        <canvas id="pongCanvas" width="600" height="400"></canvas>
+        <button onclick="resetGame()" style="margin-top: 20px; padding: 10px 20px; border: none; border-radius: 5px; background: #4CAF50; color: white; cursor: pointer;">Restart Game</button>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('pongCanvas');
+        const ctx = canvas.getContext('2d');
+        const playerScoreElem = document.getElementById('playerScore');
+        const aiScoreElem = document.getElementById('aiScore');
+
+        const paddleWidth = 10;
+        const paddleHeight = 80;
+        const ballSize = 10;
+        let playerY = canvas.height / 2 - paddleHeight / 2;
+        let aiY = canvas.height / 2 - paddleHeight / 2;
+        let ballX = canvas.width / 2;
+        let ballY = canvas.height / 2;
+        let ballDX = 5;
+        let ballDY = 5;
+        let playerScore = 0;
+        let aiScore = 0;
+
+        function drawPaddle(x, y) {
+            ctx.fillStyle = '#4CAF50';
+            ctx.fillRect(x, y, paddleWidth, paddleHeight);
+        }
+
+        function drawBall() {
+            ctx.fillStyle = '#FF5252';
+            ctx.fillRect(ballX, ballY, ballSize, ballSize);
+        }
+
+        function update() {
+            ballX += ballDX;
+            ballY += ballDY;
+
+            // AI movement
+            if (aiY + paddleHeight/2 < ballY) aiY += 4;
+            else aiY -= 4;
+
+            // Ball collision with top and bottom
+            if (ballY <= 0 || ballY + ballSize >= canvas.height) ballDY *= -1;
+
+            // Ball collision with paddles
+            if (ballX <= paddleWidth && ballY >= playerY && ballY <= playerY + paddleHeight) {
+                ballDX = Math.abs(ballDX);
+                ballDX += 0.5;
+            }
+            if (ballX + ballSize >= canvas.width - paddleWidth && ballY >= aiY && ballY <= aiY + paddleHeight) {
+                ballDX = -Math.abs(ballDX);
+                ballDX -= 0.5;
+            }
+
+            // Scoring
+            if (ballX < 0) {
+                aiScore++;
+                aiScoreElem.textContent = aiScore;
+                resetBall();
+            } else if (ballX > canvas.width) {
+                playerScore++;
+                playerScoreElem.textContent = playerScore;
+                resetBall();
+            }
+        }
+
+        function resetBall() {
+            ballX = canvas.width / 2;
+            ballY = canvas.height / 2;
+            ballDX = 5 * (Math.random() > 0.5 ? 1 : -1);
+            ballDY = 5 * (Math.random() > 0.5 ? 1 : -1);
+        }
+
+        function gameLoop() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            drawPaddle(0, playerY);
+            drawPaddle(canvas.width - paddleWidth, aiY);
+            drawBall();
+            update();
+            requestAnimationFrame(gameLoop);
+        }
+
+        function resetGame() {
+            playerScore = 0;
+            aiScore = 0;
+            playerScoreElem.textContent = '0';
+            aiScoreElem.textContent = '0';
+            resetBall();
+        }
+
+        document.addEventListener('mousemove', e => {
+            const rect = canvas.getBoundingClientRect();
+            playerY = e.clientY - rect.top - paddleHeight / 2;
+        });
+
+        resetGame();
+        gameLoop();
+    </script>
+</body>
+</html>

@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Whack-a-Mole - Tunisian Games</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .game-area { display: flex; flex-direction: column; align-items: center; margin: 20px; }
+        .grid { display: grid; grid-template-columns: repeat(3, 100px); gap: 10px; margin: 20px; }
+        .hole { width: 100px; height: 100px; background: #8B4513; border-radius: 50%; position: relative; overflow: hidden; }
+        .mole { position: absolute; width: 80px; height: 80px; background: #A0522D; border-radius: 50%; top: 100px; transition: top 0.3s; cursor: pointer; }
+        .mole.up { top: 10px; }
+        .score { color: white; font-size: 1.5em; margin: 10px; }
+        .timer { color: white; font-size: 1.2em; margin: 10px; }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>🐹 Whack-a-Mole</h1>
+        <p><a href="index.html" style="color: white;">← Back to Home</a></p>
+    </header>
+
+    <div class="game-area">
+        <div class="score">Score: <span id="score">0</span></div>
+        <div class="timer">Time: <span id="timer">30</span>s</div>
+        <div class="grid" id="grid"></div>
+        <button onclick="startGame()" style="margin-top: 20px; padding: 10px 20px; border: none; border-radius: 5px; background: #4CAF50; color: white; cursor: pointer;">Start Game</button>
+    </div>
+
+    <script>
+        const grid = document.getElementById('grid');
+        const scoreElement = document.getElementById('score');
+        const timerElement = document.getElementById('timer');
+        let score = 0;
+        let timeLeft = 30;
+        let gameActive = false;
+        let timer;
+        let moleTimer;
+
+        // Create holes
+        for (let i = 0; i < 9; i++) {
+            const hole = document.createElement('div');
+            hole.className = 'hole';
+            const mole = document.createElement('div');
+            mole.className = 'mole';
+            mole.addEventListener('click', whack);
+            hole.appendChild(mole);
+            grid.appendChild(hole);
+        }
+
+        function startGame() {
+            if (gameActive) return;
+            gameActive = true;
+            score = 0;
+            timeLeft = 30;
+            scoreElement.textContent = score;
+            timerElement.textContent = timeLeft;
+            clearInterval(timer);
+            clearTimeout(moleTimer);
+            timer = setInterval(() => {
+                timeLeft--;
+                timerElement.textContent = timeLeft;
+                if (timeLeft <= 0) {
+                    endGame();
+                }
+            }, 1000);
+            popMole();
+        }
+
+        function popMole() {
+            if (!gameActive) return;
+            const holes = document.querySelectorAll('.hole');
+            const randomHole = holes[Math.floor(Math.random() * holes.length)];
+            const mole = randomHole.querySelector('.mole');
+            mole.classList.add('up');
+            moleTimer = setTimeout(() => {
+                mole.classList.remove('up');
+                if (gameActive) popMole();
+            }, 1000);
+        }
+
+        function whack() {
+            if (!gameActive || !this.classList.contains('up')) return;
+            this.classList.remove('up');
+            score++;
+            scoreElement.textContent = score;
+            popMole(); // Pop another immediately
+        }
+
+        function endGame() {
+            gameActive = false;
+            clearInterval(timer);
+            clearTimeout(moleTimer);
+            document.querySelectorAll('.mole').forEach(m => m.classList.remove('up'));
+            alert(`Game Over! Your score: ${score}`);
+        }
+    </script>
+</body>
+</html>
