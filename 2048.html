@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2048 - Tunisian Games</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="animated-bg.css">
+    <style>
+        body { margin: 0; padding: 0; font-family: Arial, sans-serif; position: relative; overflow-x: hidden; }
+        .animated-bg { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; }
+        .game-area { display: flex; flex-direction: column; align-items: center; margin: 20px; position: relative; z-index: 1; }
+        .grid { display: grid; grid-template-columns: repeat(4, 100px); grid-gap: 10px; background: rgba(187, 173, 160, 0.9); padding: 10px; border-radius: 10px; backdrop-filter: blur(5px); }
+        .tile { width: 100px; height: 100px; background: #cdc1b4; border-radius: 5px; display: flex; justify-content: center; align-items: center; font-size: 2em; font-weight: bold; color: #776e65; transition: all 0.2s ease-in-out; transform: scale(0); animation: appear 0.3s ease-out forwards; }
+        @keyframes appear { to { transform: scale(1); } }
+        .tile-0 { background: rgba(205, 193, 180, 0.5); }
+        .tile-2 { background: #eee4da; }
+        .tile-4 { background: #ede0c8; }
+        .tile-8 { background: #f2b179; color: #f9f6f2; }
+        .tile-16 { background: #f59563; color: #f9f6f2; }
+        .tile-32 { background: #f67c5f; color: #f9f6f2; }
+        .tile-64 { background: #f65e3b; color: #f9f6f2; }
+        .tile-128 { background: #edcf72; }
+        .tile-256 { background: #edcc61; }
+        .tile-512 { background: #edc850; }
+        .tile-1024 { background: #edc53f; }
+        .tile-2048 { background: #edc22e; }
+        .score { color: white; font-size: 24px; margin: 10px; text-shadow: 2px 2px 4px rgba(0,0,0,0.5); }
+        .game-message { 
+            color: white; 
+            font-size: 24px; 
+            margin: 10px; 
+            text-align: center; 
+            min-height: 30px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+        button { margin-top: 20px; padding: 10px 20px; border: none; border-radius: 5px; background: rgba(76, 175, 80, 0.8); color: white; cursor: pointer; transition: background 0.3s; }
+        button:hover { background: rgba(76, 175, 80, 1); }
+        @media (max-width: 768px) { .grid { grid-template-columns: repeat(4, 80px); } .tile { width: 80px; height: 80px; font-size: 1.5em; } }
+    </style>
+</head>
+<body>
+    <div class="animated-bg">
+        <div class="wave"></div>
+        <div class="wave"></div>
+        <div class="wave"></div>
+        <div class="bubble"></div>
+        <div class="bubble"></div>
+        <div class="bubble"></div>
+        <div class="bubble"></div>
+        <div class="bubble"></div>
+        <div class="bubble"></div>
+        <div class="bubble"></div>
+    </div>
+    <header>
+        <h1>🔢 2048</h1>
+        <p><a href="index.html" style="color: white;">← Back to Home</a></p>
+    </header>
+
+    <div class="game-area">
+        <div class="score">Score: <span id="score">0</span></div>
+        <div class="game-message" id="game-message"></div>
+        <div class="grid" id="grid"></div>
+        <button onclick="resetGame()" style="margin-top: 20px; padding: 10px 20px; border: none; border-radius: 5px; background: #4CAF50; color: white; cursor: pointer;">Restart Game</button>
+    </div>
+
+    <script>
+        const gridElement = document.getElementById('grid');
+        const scoreElement = document.getElementById('score');
+        const messageElement = document.getElementById('game-message');
+        let grid = Array(4).fill().map(() => Array(4).fill(0));
+        let score = 0;
+        let gameOver = false;
+        let hasWon = false;
+
+        function createTile(value) {
+            const tile = document.createElement('div');
+            tile.className = `tile tile-${value}`;
+            tile.textContent = value || '';
+            return tile;
+        }
+
+        function renderGrid() {
+            gridElement.innerHTML = '';
+            grid.forEach(row => {
+                row.forEach(cell => {
+                    gridElement.appendChild(createTile(cell));
+                });
+            });
+            scoreElement.textContent = score;
+        }
+
+        function addRandomTile() {
+            const emptyCells = [];
+            grid.forEach((row, i) => {
+                row.forEach((cell, j) => {
+                    if (cell === 0) emptyCells.push({i, j});
+                });
+            });
+            if (emptyCells.length === 0) return;
+            const {i, j} = emptyCells[Math.floor(Math.random() * emptyCells.length)];
+            grid[i][j] = Math.random() < 0.9 ? 2 : 4;
+        }
+
+        function slideRow(row) {
+            let newRow = row.filter(val => val !== 0);
+            for (let i = 0; i < newRow.length - 1; i++) {
+                if (newRow[i] === newRow[i + 1]) {
+                    newRow[i] *= 2;
+                    score += newRow[i];
+                    newRow[i + 1] = 0;
+                }
+            }
+            newRow = newRow.filter(val => val !== 0);
+            while (newRow.length < 4) newRow.push(0);
+            return newRow;
+        }
+
+        function moveLeft() {
+            let moved = false;
+            grid.forEach(row => {
+                const originalRow = [...row];
+                const newRow = slideRow(row);
+                if (JSON.stringify(originalRow) !== JSON.stringify(newRow)) {
+                    moved = true;
+                }
+                row.splice(0, 4, ...newRow);
+            });
+            return moved;
+        }
+
+        function moveRight() {
+            let moved = false;
+            grid.forEach(row => {
+                const originalRow = [...row];
+                const newRow = slideRow(row.reverse()).reverse();
+                if (JSON.stringify(originalRow) !== JSON.stringify(newRow)) {
+                    moved = true;
+                }
+                row.splice(0, 4, ...newRow);
+            });
+            return moved;
+        }
+
+        function moveUp() {
+            let moved = false;
+            for (let j = 0; j < 4; j++) {
+                const col = grid.map(row => row[j]);
+                const originalCol = [...col];
+                const newCol = slideRow(col);
+                if (JSON.stringify(originalCol) !== JSON.stringify(newCol)) {
+                    moved = true;
+                }
+                for (let i = 0; i < 4; i++) {
+                    grid[i][j] = newCol[i];
+                }
+            }
+            return moved;
+        }
+
+        function moveDown() {
+            let moved = false;
+            for (let j = 0; j < 4; j++) {
+                const col = grid.map(row => row[j]);
+                const originalCol = [...col];
+                const newCol = slideRow(col.reverse()).reverse();
+                if (JSON.stringify(originalCol) !== JSON.stringify(newCol)) {
+                    moved = true;
+                }
+                for (let i = 0; i < 4; i++) {
+                    grid[i][j] = newCol[i];
+                }
+            }
+            return moved;
+        }
+
+        function checkWin() {
+            for (let i = 0; i < 4; i++) {
+                for (let j = 0; j < 4; j++) {
+                    if (grid[i][j] === 2048 && !hasWon) {
+                        hasWon = true;
+                        messageElement.textContent = "🎉 You Win! 🎉";
+                        playSound('win');
+                        return true;
+                    }
+                }
+            }
+            return false;
+        }
+
+        function checkGameOver() {
+            // Check for empty cells
+            for (let i = 0; i < 4; i++) {
+                for (let j = 0; j < 4; j++) {
+                    if (grid[i][j] === 0) return false;
+                }
+            }
+            
+            // Check for possible moves
+            for (let i = 0; i < 4; i++) {
+                for (let j = 0; j < 3; j++) {
+                    if (grid[i][j] === grid[i][j + 1]) return false;
+                }
+            }
+            
+            for (let j = 0; j < 4; j++) {
+                for (let i = 0; i < 3; i++) {
+                    if (grid[i][j] === grid[i + 1][j]) return false;
+                }
+            }
+            
+            return true;
+        }
+
+        function resetGame() {
+            grid = Array(4).fill().map(() => Array(4).fill(0));
+            score = 0;
+            gameOver = false;
+            hasWon = false;
+            messageElement.textContent = "";
+            addRandomTile();
+            addRandomTile();
+            renderGrid();
+        }
+
+        function handleMove(moveFunction) {
+            if (gameOver) return;
+            
+            const moved = moveFunction();
+            if (moved) {
+                addRandomTile();
+                renderGrid();
+                
+                if (checkWin()) return;
+                
+                if (checkGameOver()) {
+                    gameOver = true;
+                    messageElement.textContent = "💀 Game Over! 💀";
+                    playSound('lose');
+                }
+            }
+        }
+
+        document.addEventListener('keydown', e => {
+            switch(e.key) {
+                case 'ArrowLeft': 
+                    handleMove(moveLeft);
+                    break;
+                case 'ArrowRight': 
+                    handleMove(moveRight);
+                    break;
+                case 'ArrowUp': 
+                    handleMove(moveUp);
+                    break;
+                case 'ArrowDown': 
+                    handleMove(moveDown);
+                    break;
+            }
+        });
+
+        function playSound(type) {
+            // Simple sound effect using Audio API (works in modern browsers)
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            if (type === 'win') {
+                oscillator.frequency.setValueAtTime(523.25, audioContext.currentTime); // C5
+                oscillator.frequency.setValueAtTime(659.25, audioContext.currentTime + 0.1); // E5
+                oscillator.frequency.setValueAtTime(783.99, audioContext.currentTime + 0.2); // G5
+            } else {
+                oscillator.frequency.setValueAtTime(220, audioContext.currentTime); // A3
+                oscillator.frequency.setValueAtTime(196, audioContext.currentTime + 0.1); // G3
+                oscillator.frequency.setValueAtTime(165, audioContext.currentTime + 0.2); // E3
+            }
+            gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.5);
+        }
+
+        resetGame();
+    </script>
+</body>
+</html>

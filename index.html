@@ -5,10 +5,38 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Tunisian Gaming Platform</title>
     <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="animated-bg.css">
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-sample" crossorigin="anonymous"></script>
 </head>
 <body>
+    <!-- Animated Background -->
+    <div class="animated-bg">
+        <div class="wave"></div>
+        <div class="wave"></div>
+        <div class="wave"></div>
+        <div class="bubble"></div>
+        <div class="bubble"></div>
+        <div class="bubble"></div>
+        <div class="bubble"></div>
+        <div class="bubble"></div>
+        <div class="bubble"></div>
+        <div class="bubble"></div>
+    </div>
     <header>
+        <nav class="navbar">
+            <div class="nav-brand">🕹️ Tunisian Games Hub</div>
+            <ul class="nav-menu">
+                <li class="nav-item"><a href="index.html" class="nav-link"><i class="fas fa-home"></i> Home</a></li>
+                <li class="nav-item"><a href="#games" class="nav-link"><i class="fas fa-gamepad"></i> Games</a></li>
+                <li class="nav-item"><a href="#about" class="nav-link"><i class="fas fa-info-circle"></i> About</a></li>
+                <li class="nav-item"><a href="#contact" class="nav-link"><i class="fas fa-envelope"></i> Contact</a></li>
+            </ul>
+            <div class="hamburger">
+                <span class="bar"></span>
+                <span class="bar"></span>
+                <span class="bar"></span>
+            </div>
+        </nav>
         <h1>🕹️ Tunisian Games Hub</h1>
         <p>Yallah! Let's play some games!</p>
     </header>
@@ -76,6 +104,31 @@
             <h2>🧱 Tetris</h2>
             <p>Arrange falling blocks to clear lines!</p>
         </div>
+
+        <div class="game-card" onclick="window.location.href='flappybird.html'">
+            <h2>🐦 Flappy Bird</h2>
+            <p>Help the bird fly through pipes!</p>
+        </div>
+
+        <div class="game-card" onclick="window.location.href='games/2048.html'">
+            <h2>🔢 2048</h2>
+            <p>Combine tiles to reach 2048!</p>
+        </div>
+
+        <div class="game-card" onclick="window.location.href='sudoku.html'">
+            <h2>🧩 Sudoku</h2>
+            <p>Fill the grid with numbers 1-9!</p>
+        </div>
+
+        <div class="game-card" onclick="window.location.href='minesweeper.html'">
+            <h2>💣 Minesweeper</h2>
+            <p>Find all mines without detonating any!</p>
+        </div>
+
+        <div class="game-card" onclick="window.location.href='games/spaceinvaders.html'">
+            <h2>🚀 Space Invaders</h2>
+            <p>Shoot down invaders in this classic game!</p>
+        </div>
     </div>
 
     <div class="ad-container">
@@ -94,5 +147,62 @@
     <footer>
         <p>Made with ❤️ in Tunisia</p>
     </footer>
+
+    <!-- Notification System -->
+    <div id="notification" class="notification"></div>
+
+    <!-- Game Modal -->
+    <div id="gameModal" class="modal">
+        <div class="modal-content">
+            <h2 id="modalTitle">Game Instructions</h2>
+            <p id="modalText">Loading...</p>
+            <button class="btn" onclick="closeModal()">Close</button>
+        </div>
+    </div>
+
+    <script>
+        // Show notification
+        function showNotification(message, isError = false) {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.style.background = isError ? '#f44336' : '#4CAF50';
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+
+        // Modal functions
+        function openModal(title, text) {
+            document.getElementById('modalTitle').textContent = title;
+            document.getElementById('modalText').textContent = text;
+            document.getElementById('gameModal').style.display = 'flex';
+        }
+
+        function closeModal() {
+            document.getElementById('gameModal').style.display = 'none';
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('gameModal');
+            if (event.target == modal) {
+                closeModal();
+            }
+        }
+
+        // Show loading spinner
+        function showLoading() {
+            document.body.insertAdjacentHTML('beforeend', '<div id="loadingSpinner" class="spinner"></div>');
+        }
+
+        function hideLoading() {
+            const spinner = document.getElementById('loadingSpinner');
+            if (spinner) {
+                spinner.remove();
+            }
+        }
+    </script>
 </body>
 </html>
